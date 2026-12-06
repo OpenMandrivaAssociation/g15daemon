@@ -65,7 +65,7 @@ apps at the press of a button.
 
 %prep
 %setup -q
-%patch0 -p1 -b .ocreat
+%patch 0 -p1 -b .ocreat
 
 %build
 %configure --disable-static
