@@ -14,18 +14,14 @@ URL:                    https://g15daemon.sourceforge.net/
 Source0:                http://downloads.sourceforge.net/g15daemon/g15daemon-%{version}.tar.bz2
 Source1:                g15daemon.service
 Patch0:                 %{name}-1.9.5.3-fix-open-with-O_CREAT.patch
-Requires(post):         rpm-helper
-Requires(preun):        rpm-helper
 BuildRequires:	autoconf
 BuildRequires:	automake
 BuildRequires:	libtool-base
 BuildRequires:	slibtool
 BuildRequires:	make
+BuildRequires:	systemd-rpm-macros
 BuildRequires:          g15-devel
 BuildRequires:          g15render-devel
-Requires(post): 	systemd-units
-Requires(preun): 	systemd-units
-Requires(postun): 	systemd-units
 
 %description
 G15daemon controls the G15 keyboard, allowing the use of 
@@ -68,6 +64,8 @@ apps at the press of a button.
 %patch 0 -p1 -b .ocreat
 
 %build
+# g15daemon.h tentatively defines lcdlist_mutex, g15lib_mutex, lcdnode_s, and g15daemon_s.
+export CFLAGS="%{optflags} -fcommon"
 %configure --disable-static
 %make_build
 
@@ -76,15 +74,6 @@ apps at the press of a button.
 rm -r %{buildroot}%{_docdir}
 
 install -D -m 644 %{SOURCE1} %{buildroot}%{_unitdir}/g15daemon.service
-
-%post
-%systemd_post %{name}.service
-
-%preun
-%systemd_preun %{name}.service
-
-%postun
-%systemd_postun_with_restart %{name}.service
 
 %files 
 %defattr(0644,root,root,0755)
